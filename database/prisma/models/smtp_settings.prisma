@@ -1,0 +1,21 @@
+model SmtpSettings {
+  id            String     @id @default(uuid())
+  smtpHost      String     @map("smtp_host")
+  smtpPort      Int        @map("smtp_port")
+  smtpSecure    Boolean    @map("smtp_secure")
+  smtpUser      String     @map("smtp_user")
+  smtpPassword  String     @map("smtp_password")
+  smtpFromEmail String     @map("smtp_from_email")
+  smtpFromName  String?    @map("smtp_from_name")
+  isDefault     Boolean    @default(false) @map("is_default")
+  isValid       Boolean    @default(false) @map("is_valid")
+  lastError     String?    @map("last_error")
+  createdAt     DateTime   @default(now()) @map("created_at")
+  updatedAt     DateTime   @updatedAt @map("updated_at")
+  userId        String     @map("user_id")
+  campaigns     Campaign[]
+  user          User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("smtp_settings")
+}

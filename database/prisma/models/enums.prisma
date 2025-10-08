@@ -1,0 +1,101 @@
+enum UserRole {
+  ADMIN
+  REGULAR
+}
+
+enum AccountProvider {
+  GOOGLE
+  YANDEX
+
+  @@map("account_providers")
+}
+
+enum EmailVerificationStatus {
+  PENDING
+  VERIFIED
+
+  @@map("email_verification_statuses")
+}
+
+enum TotpStatus {
+  DISABLED
+  PENDING
+  ENABLED
+
+  @@map("totp_statuses")
+}
+
+enum FileStatus {
+  AVAILABLE
+  TRASHED
+
+  @@map("file_statuses")
+}
+
+enum ContactStatus {
+  ACTIVE
+  UNSUBSCRIBED
+  BOUNCED
+  SPAM
+
+  @@map("contact_statuses")
+}
+
+enum ContactFieldType {
+  TEXT
+  EMAIL
+  PHONE
+  URL
+  DATE
+  NUMBER
+  TEXTAREA
+  SELECT
+
+  @@map("contact_field_types")
+}
+
+enum ContactImportType {
+  FILE
+  BULK_TEXT
+
+  @@map("contact_import_types")
+}
+
+enum ContactImportStatus {
+  PROCESSING
+  COMPLETED
+  FAILED
+  CANCELLED
+  QUEUED
+
+  @@map("contact_import_statuses")
+}
+
+enum DuplicateStatus {
+  PENDING
+  MERGED
+  IGNORED
+
+  @@map("duplicate_statuses")
+}
+
+enum CampaignStatus {
+  DRAFT
+  QUEUED
+  SCHEDULED
+  SENDING
+  SENT
+  CANCELED
+
+  @@map("campaign_statuses")
+}
+
+enum EmailLogStatus {
+  PENDING
+  SENT
+  FAILED
+  OPENED
+  CLICKED
+
+  @@map("email_log_statuses")
+}

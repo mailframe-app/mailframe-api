@@ -1,0 +1,21 @@
+model Favorite {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  reusableBlockId String? @map("reusable_block_id")
+  templateId      String? @map("template_id")
+
+  reusableBlock ReusableBlock? @relation(fields: [reusableBlockId], references: [id], onDelete: Cascade)
+  template      EmailTemplate? @relation(fields: [templateId], references: [id], onDelete: Cascade)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, templateId])
+  @@unique([userId, reusableBlockId])
+  @@index([userId, reusableBlockId])
+  @@index([userId, templateId])
+  @@index([reusableBlockId])
+  @@index([templateId])
+  @@map("favorites")
+}

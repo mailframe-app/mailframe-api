@@ -1,0 +1,24 @@
+services:
+  alloy:
+    image: grafana/alloy:latest
+    container_name: temply-alloy
+    hostname: temply-alloy
+    restart: unless-stopped
+    networks:
+      - backend
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    ports:
+      - "12345:12345"
+    volumes:
+      - ../appdata/alloy/config.alloy:/etc/alloy/config.alloy
+      - ../appdata/alloy/data:/var/lib/alloy/data
+      - /:/rootfs:ro
+      - /run:/run:ro
+      - /var/log:/var/log:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker/:ro
+      - /run/udev/data:/run/udev/data:ro

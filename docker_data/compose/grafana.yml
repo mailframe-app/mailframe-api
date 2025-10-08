@@ -1,0 +1,29 @@
+services:
+    temply-grafana:
+        image: grafana/grafana:latest
+        container_name: temply-grafana
+        hostname: temply-grafana
+        restart: unless-stopped
+        networks:
+            - backend
+        security_opt:
+            - no-new-privileges:true
+        ports:
+            - '3000:3000'
+        environment:
+            - GF_SECURITY_ADMIN_USER=$GRAFANA_ADMIN_USER
+            - GF_SECURITY_ADMIN_PASSWORD=$GRAFANA_ADMIN_PASSWORD
+        user: root
+        depends_on:
+            - temply-loki
+        volumes:
+            - ../appdata/grafana:/var/lib/grafana
+        healthcheck:
+            test:
+                [
+                    'CMD-SHELL',
+                    'wget -q --tries=1 -O- http://localhost:3000/api/health'
+                ]
+            interval: 10s
+            timeout: 5s
+            retries: 5

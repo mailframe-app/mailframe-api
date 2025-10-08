@@ -1,0 +1,6 @@
+export * from './contact-response.dto'
+export * from './create-contact.dto'
+export * from './delete-contact.dto'
+export * from './get-contacts.dto'
+export * from './trash.dto'
+export * from './update-contact.dto'

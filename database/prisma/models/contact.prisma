@@ -1,0 +1,158 @@
+model Contact {
+  id                 String               @id @default(uuid())
+  email              String
+  status             ContactStatus        @default(ACTIVE) @map("status")
+  userId             String               @map("user_id")
+  engagementScore    Int                  @default(0) @map("engagement_score")
+  lastActivityAt     DateTime?            @map("last_activity_at")
+  isDeleted          Boolean              @default(false) @map("is_deleted")
+  deletedAt          DateTime?            @map("deleted_at")
+  createdAt          DateTime             @default(now()) @map("created_at")
+  updatedAt          DateTime             @updatedAt @map("updated_at")
+  duplicateOf        ContactDuplicate[]   @relation("DuplicateContact")
+  originalDuplicates ContactDuplicate[]   @relation("OriginalContact")
+  contactFields      ContactField[]
+  contactGroups      ContactGroupMember[]
+  user               User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  EmailLog           EmailLog[]
+
+  @@unique([userId, email])
+  @@index([userId])
+  @@index([isDeleted, status, engagementScore])
+  @@index([isDeleted, engagementScore])
+  @@index([email])
+  @@map("contacts")
+}
+
+model ContactField {
+  id                String                     @id @default(uuid())
+  contactId         String                     @map("contact_id")
+  fieldDefinitionId String                     @map("field_definition_id")
+  value             String?
+  contact           Contact                    @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  fieldDefinition   UserContactFieldDefinition @relation(fields: [fieldDefinitionId], references: [id], onDelete: Cascade)
+
+  @@unique([contactId, fieldDefinitionId])
+  @@index([contactId])
+  @@index([fieldDefinitionId])
+  @@map("contact_fields")
+}
+
+model UserContactFieldDefinition {
+  id            String           @id @default(uuid())
+  userId        String           @map("user_id")
+  name          String
+  key           String
+  fieldType     ContactFieldType @default(TEXT)
+  isRequired    Boolean          @default(false)
+  isVisible     Boolean          @default(true)
+  sortOrder     Int              @default(0)
+  isSystem      Boolean          @default(false)
+  isDeleted     Boolean          @default(false)
+  deletedAt     DateTime?        @map("deleted_at")
+  columnWidth   Int?             @default(150)
+  isResizable   Boolean          @default(true)
+  isSortable    Boolean          @default(true)
+  fieldMetadata Json?
+  createdAt     DateTime         @default(now()) @map("created_at")
+  updatedAt     DateTime         @updatedAt @map("updated_at")
+  contactFields ContactField[]
+  user          User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, key])
+  @@index([userId])
+  @@index([sortOrder])
+  @@index([userId, isDeleted])
+  @@index([isDeleted, deletedAt])
+  @@map("user_contact_field_definitions")
+}
+
+model ContactGroup {
+  id             String               @id @default(uuid())
+  name           String
+  description    String?
+  color          String?
+  userId         String               @map("user_id")
+  createdAt      DateTime             @default(now()) @map("created_at")
+  updatedAt      DateTime             @updatedAt @map("updated_at")
+  campaigns      Campaign[]
+  contactMembers ContactGroupMember[]
+  user           User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, name])
+  @@index([userId])
+  @@map("contact_groups")
+}
+
+model ContactGroupMember {
+  id        String       @id @default(uuid())
+  contactId String       @map("contact_id")
+  groupId   String       @map("group_id")
+  createdAt DateTime     @default(now()) @map("created_at")
+  contact   Contact      @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  group     ContactGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@unique([contactId, groupId])
+  @@index([contactId])
+  @@index([groupId])
+  @@map("contact_group_members")
+}
+
+model ContactImport {
+  id             String              @id @default(uuid())
+  userId         String              @map("user_id")
+  fileName       String?
+  importType     ContactImportType
+  status         ContactImportStatus @default(PROCESSING)
+  totalRecords   Int                 @default(0)
+  successRecords Int                 @default(0)
+  failedRecords  Int                 @default(0)
+  errors         Json?
+  createdAt      DateTime            @default(now()) @map("created_at")
+  updatedAt      DateTime            @updatedAt @map("updated_at")
+  importOptions  Json?               @map("import_options")
+  mapping        Json?
+  s3FileKey      String              @map("s3_file_key")
+  user           User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
+  @@map("contact_imports")
+}
+
+model ContactDuplicate {
+  id                 String          @id @default(uuid())
+  originalContactId  String          @map("original_contact_id")
+  duplicateContactId String          @map("duplicate_contact_id")
+  similarityScore    Float           @default(0.0)
+  status             DuplicateStatus @default(PENDING)
+  userId             String          @map("user_id")
+  createdAt          DateTime        @default(now()) @map("created_at")
+  resolvedAt         DateTime?       @map("resolved_at")
+  duplicateContact   Contact         @relation("DuplicateContact", fields: [duplicateContactId], references: [id], onDelete: Cascade)
+  originalContact    Contact         @relation("OriginalContact", fields: [originalContactId], references: [id], onDelete: Cascade)
+  user               User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([originalContactId, duplicateContactId])
+  @@index([userId])
+  @@index([status])
+  @@map("contact_duplicates")
+}
+
+model UserTableSettings {
+  id            String   @id @default(uuid())
+  userId        String   @map("user_id")
+  tableName     String   @default("contacts")
+  rowsPerPage   Int      @default(25)
+  defaultSort   Json?
+  showGridLines Boolean  @default(true)
+  compactMode   Boolean  @default(false)
+  savedFilters  Json?
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, tableName])
+  @@index([userId])
+  @@map("user_table_settings")
+}

@@ -1,0 +1,6 @@
+export * from './bulk-create-contacts.dto'
+export * from './bulk-delete.dto'
+export * from './bulk-response.dto'
+export * from './bulk-restore.dto'
+export * from './bulk-update-field.dto'
+export * from './bulk-update-groups.dto'

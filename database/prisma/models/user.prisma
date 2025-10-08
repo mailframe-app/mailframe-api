@@ -1,0 +1,89 @@
+model User {
+  id                      String                       @id @default(uuid())
+  email                   String                       @unique
+  password                String?
+  role                    UserRole                     @default(REGULAR)
+  displayName             String                       @map("display_name")
+  avatar                  String?
+  city                    String?
+  organization            String?
+  birthDate               DateTime?
+  preferences             Json?
+  maxContacts             Int?
+  maxGroups               Int?
+  maxCustomFields         Int?
+  isBlocked               Boolean                      @default(false) @map("is_blocked")
+  lastLoginAt             DateTime?                    @map("last_login_at")
+  createdAt               DateTime                     @default(now()) @map("created_at")
+  updatedAt               DateTime                     @updatedAt @map("updated_at")
+  campaigns               Campaign[]
+  contactDuplicates       ContactDuplicate[]
+  contactGroups           ContactGroup[]
+  contactImports          ContactImport[]
+  contacts                Contact[]
+  emailTemplates          EmailTemplate[]
+  emailVerification       EmailVerification?
+  externalAccounts        ExternalAccount[]
+  favorites               Favorite[]
+  mfa                     MultiFactorAuthentication?
+  passwordReset           PasswordReset?
+  reusableBlocks          ReusableBlock[]
+  smtpSettings            SmtpSettings[]
+  storageFiles            StorageFile[]
+  storageFolders          StorageFolder[]
+  templateTags            TemplateTag[]
+  contactFieldDefinitions UserContactFieldDefinition[]
+  tableSettings           UserTableSettings[]
+
+  @@index([email])
+  @@map("users")
+}
+
+model EmailVerification {
+  id        String                  @id @default(uuid())
+  token     String                  @unique
+  expiry    DateTime?
+  status    EmailVerificationStatus @default(PENDING)
+  userId    String                  @unique @map("user_id")
+  createdAt DateTime                @default(now()) @map("created_at")
+  updatedAt DateTime                @updatedAt @map("updated_at")
+  user      User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("email_verification")
+}
+
+model PasswordReset {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  expiry    DateTime
+  userId    String   @unique @map("user_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("password_resets")
+}
+
+model MultiFactorAuthentication {
+  id            String   @id @default(uuid())
+  recoveryCodes String[] @default([]) @map("recovery_codes")
+  totpId        String?  @unique @map("totp_id")
+  userId        String   @unique @map("user_id")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+  totp          Totp?    @relation(fields: [totpId], references: [id], onDelete: Cascade)
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("multi_factor_authentication")
+}
+
+model Totp {
+  id        String                     @id @default(uuid())
+  status    TotpStatus                 @default(DISABLED)
+  secret    String?
+  createdAt DateTime                   @default(now()) @map("created_at")
+  updatedAt DateTime                   @updatedAt @map("updated_at")
+  mfa       MultiFactorAuthentication?
+
+  @@map("totps")
+}

@@ -1,0 +1,45 @@
+model StorageFolder {
+  id        String          @id @default(uuid())
+  name      String
+  userId    String          @map("user_id")
+  parentId  String?         @map("parent_id")
+  createdAt DateTime        @default(now()) @map("created_at")
+  updatedAt DateTime        @updatedAt @map("updated_at")
+  files     StorageFile[]
+  parent    StorageFolder?  @relation("FolderHierarchy", fields: [parentId], references: [id], onDelete: Cascade)
+  children  StorageFolder[] @relation("FolderHierarchy")
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, name, parentId])
+  @@index([userId])
+  @@index([parentId])
+  @@map("storage_folders")
+}
+
+model StorageFile {
+  id                   String         @id @default(uuid())
+  name                 String
+  storageKey           String         @unique @map("storage_key")
+  mimeType             String         @map("mime_type")
+  size                 BigInt
+  metadata             Json?
+  status               FileStatus     @default(AVAILABLE)
+  userId               String         @map("user_id")
+  folderId             String?        @map("folder_id")
+  deletedAt            DateTime?      @map("deleted_at")
+  createdAt            DateTime       @default(now()) @map("created_at")
+  updatedAt            DateTime       @updatedAt @map("updated_at")
+  isFavorite           Boolean        @default(false) @map("is_favorite")
+  thumbnailKey         String?        @map("thumbnail_key")
+  useCount             Int            @default(0) @map("use_count")
+  emailTemplatePreview EmailTemplate?
+  reusableBlockPreview ReusableBlock?
+  folder               StorageFolder? @relation(fields: [folderId], references: [id])
+  user                 User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([folderId])
+  @@index([userId, status])
+  @@index([mimeType])
+  @@map("storage_files")
+}

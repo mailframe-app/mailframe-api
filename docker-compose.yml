@@ -1,0 +1,50 @@
+########################### NETWORKS
+networks:
+    backend:
+        driver: bridge
+    socket_proxy:
+        name: socket_proxy
+        driver: bridge
+        ipam:
+            config:
+                - subnet: 192.168.92.0/24
+
+services:
+    api:
+        container_name: temply-api
+        hostname: temply-api
+        build:
+            context: .
+            target: development
+            dockerfile: Dockerfile
+        command: npm run start:debug
+        networks:
+            - backend
+        ports:
+            - '${APPLICATION_PORT:-4200}:${APPLICATION_PORT:-4200}'
+            - '9229:9229'
+        env_file:
+            - .env
+        dns:
+            - 8.8.8.8
+            - 1.1.1.1
+        volumes:
+            - .:/usr/src/app
+            - /usr/src/app/node_modules
+            - /usr/src/app/dist
+        restart: unless-stopped
+
+include:
+    # CORE
+    - $DOCKERDIR/compose/socket-proxy.yml
+
+    # DATABASES
+    - $DOCKERDIR/compose/postgres.yml
+    - $DOCKERDIR/compose/redis.yml
+    - $DOCKERDIR/compose/minio.yml
+
+    # Monitoring
+    - $DOCKERDIR/compose/loki.yml
+    - $DOCKERDIR/compose/grafana.yml
+    - $DOCKERDIR/compose/prometheus.yml
+    - $DOCKERDIR/compose/alloy.yml

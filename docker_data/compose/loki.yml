@@ -1,0 +1,24 @@
+services:
+    temply-loki:
+        image: grafana/loki:latest
+        container_name: temply-loki
+        hostname: temply-server
+        restart: unless-stopped
+        user: root
+        networks:
+            - backend
+        ports:
+            - '3100:3100'
+        command: -config.file=/etc/loki/local-config.yaml
+        volumes:
+            - ../appdata/loki/config/config.yaml:/etc/loki/config.yaml:ro
+            - ../appdata/loki/data:/loki:rw
+        healthcheck:
+            test:
+                [
+                    'CMD-SHELL',
+                    'wget -q --tries=1 -O- http://localhost:3100/ready'
+                ]
+            interval: 10s
+            timeout: 5s
+            retries: 5

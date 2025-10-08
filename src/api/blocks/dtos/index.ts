@@ -1,0 +1,7 @@
+export * from './block-content.dto'
+export * from './block-list-item.dto'
+export * from './block-response.dto'
+export * from './create-block.dto'
+export * from './get-blocks-filter.dto'
+export * from './get-blocks-response.dto'
+export * from './update-block.dto'

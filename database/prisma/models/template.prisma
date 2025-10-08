@@ -1,0 +1,52 @@
+model TemplateTag {
+  id             String          @id @default(uuid())
+  name           String
+  userId         String?         @map("user_id")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  slug           String          @unique
+  user           User?           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type           String          @default("template")
+  templates      EmailTemplate[] @relation("EmailTemplateToTemplateTag")
+  reusableBlocks ReusableBlock[] @relation("ReusableBlockToTemplateTag")
+
+  @@unique([userId, name])
+  @@unique([userId, slug])
+  @@index([slug])
+  @@index([userId, slug])
+  @@index([name])
+  @@index([type])
+  @@map("template_tags")
+}
+
+model EmailTemplate {
+  id        String        @id @default(uuid())
+  name      String
+  favorites Favorite[]
+  tags      TemplateTag[] @relation("EmailTemplateToTemplateTag")
+
+  editorState     Json?   @map("editor_state")
+  bodyHtml        String? @map("body_html")
+  variableMapping Json?   @map("variable_mapping")
+
+  isSystem Boolean @default(false) @map("is_system")
+
+  userId    String? @map("user_id")
+  previewId String? @unique @map("preview_id")
+
+  preview StorageFile? @relation(fields: [previewId], references: [id])
+  user    User?        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  campaigns Campaign[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([userId])
+  @@index([userId, isSystem])
+  @@index([name])
+  @@index([createdAt])
+  @@index([updatedAt])
+  @@index([isSystem])
+  @@index([isSystem, createdAt])
+  @@map("email_templates")
+}

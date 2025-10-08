@@ -1,0 +1,22 @@
+model ReusableBlock {
+  id        String        @id @default(uuid())
+  name      String
+  content   Json
+  isSystem  Boolean       @default(false) @map("is_system")
+  userId    String?       @map("user_id")
+  previewId String?       @unique @map("preview_id")
+  createdAt DateTime      @default(now()) @map("created_at")
+  updatedAt DateTime      @updatedAt @map("updated_at")
+  favorites Favorite[]
+  preview   StorageFile?  @relation(fields: [previewId], references: [id])
+  user      User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tags      TemplateTag[] @relation("ReusableBlockToTemplateTag")
+
+  @@index([userId])
+  @@index([userId, isSystem])
+  @@index([name])
+  @@index([createdAt])
+  @@index([updatedAt])
+  @@index([isSystem, createdAt])
+  @@map("reusable_blocks")
+}
